@@ -8,7 +8,7 @@ export interface Task {
   status: "not_started" | "in_progress" | "complete";
 }
 
-function daysUntilDue(dueDate: string, today: Date): number {
+export function daysUntilDue(dueDate: string, today: Date): number {
   const [year, month, day] = dueDate.split("-").map(Number);
 
   const due = Date.UTC(year, month - 1, day);
@@ -21,7 +21,7 @@ function daysUntilDue(dueDate: string, today: Date): number {
   return Math.round((due - current) / (1000 * 60 * 60 * 24));
 }
 
-function calculatePriority(task: Task, today: Date): number {
+export function calculatePriority(task: Task, today: Date): number {
   const daysLeft = daysUntilDue(task.dueDate, today);
 
   let dueScore: number;
@@ -44,7 +44,8 @@ function calculatePriority(task: Task, today: Date): number {
   return dueScore + importanceScore + effortScore;
 }
 
-export function rankTasks(tasks: Task[], today: Date): Task[] {
+// Generic so callers keep any extra fields (course, type, ...) on their tasks.
+export function rankTasks<T extends Task>(tasks: T[], today: Date): T[] {
   return tasks
     .filter((task) => task.status !== "complete")
     .sort((a, b) => {
