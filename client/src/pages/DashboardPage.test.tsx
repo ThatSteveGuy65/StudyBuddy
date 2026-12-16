@@ -97,6 +97,23 @@ describe("DashboardPage", () => {
     expect(screen.queryByTestId("task-row")).not.toBeInTheDocument();
   });
 
+  it("downloads the active tasks as a calendar file", async () => {
+    vi.mocked(api.listTasks).mockResolvedValue([task("a", "Essay", 3, 2)]);
+    const createObjectURL = vi.fn((_blob: Blob) => "blob:ics");
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    renderDashboard();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Export to calendar" }));
+    expect(click).toHaveBeenCalled();
+    const ics = await createObjectURL.mock.calls[0][0].text();
+    expect(ics).toContain("SUMMARY:Essay (CS 124)");
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:ics");
+    click.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
   it("prompts to add a course when there are none", async () => {
     vi.mocked(api.listCourses).mockResolvedValue([]);
     vi.mocked(api.listTasks).mockResolvedValue([]);

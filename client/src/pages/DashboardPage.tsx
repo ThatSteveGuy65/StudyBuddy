@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
+  buildCalendar,
   buildPriorityView,
   daysUntilDue,
   IMPORTANCE_LABELS,
@@ -93,6 +94,16 @@ export function DashboardPage() {
           <h1>Upcoming work</h1>
           <p className="muted">All your active assignments and exams, most important first.</p>
         </div>
+        {tasks.length > 0 && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => downloadCalendar(tasks, courses)}
+            title="Download a .ics file to import into Google, Apple or Outlook Calendar"
+          >
+            Export to calendar
+          </button>
+        )}
       </div>
 
       <ErrorBanner message={error} />
@@ -237,6 +248,16 @@ export function DashboardPage() {
       )}
     </div>
   );
+}
+
+function downloadCalendar(tasks: TaskRecord[], courses: Course[]) {
+  const blob = new Blob([buildCalendar(tasks, courses)], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "studybuddy.ics";
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function Stat({ label, value, tone }: { label: string; value: string | number; tone?: "danger" }) {
