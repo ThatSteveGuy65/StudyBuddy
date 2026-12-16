@@ -114,6 +114,8 @@ describe("DashboardPage", () => {
     vi.unstubAllGlobals();
   });
 
+  
+
   it("prompts to add a course when there are none", async () => {
     vi.mocked(api.listCourses).mockResolvedValue([]);
     vi.mocked(api.listTasks).mockResolvedValue([]);
