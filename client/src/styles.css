@@ -1,6 +1,6 @@
 :root {
   --bg: #eceef5;
-  --surface: #abedf0f5;
+  --surface: #bbbfc0f5;
   --text: #1f2430;
   --muted: #6b7280;
   --border: #e3e6ee;
@@ -11,7 +11,7 @@
   --danger-soft: #fef2f2;
   --warning: #b45309;
   --success-soft: #ecfdf5;
-  --radius: 10px;
+  --radius: 0;
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.06);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
@@ -40,7 +40,7 @@ a { color: var(--primary); }
 }
 .brand { font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
 .topbar nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
-.topbar nav a { padding: 0.4rem 0.75rem; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; }
+.topbar nav a { padding: 0.4rem 0.75rem; border-radius: 0; color: var(--muted); text-decoration: none; font-weight: 500; }
 .topbar nav a:hover { background: var(--bg); color: var(--text); }
 .topbar nav a.active { background: var(--primary-soft); color: var(--primary); }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
@@ -56,7 +56,7 @@ a { color: var(--primary); }
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
-  padding: 0.5rem 0.95rem; border-radius: 8px; border: 1px solid var(--border);
+  padding: 0.5rem 0.95rem; border-radius: 0; border: 1px solid var(--border);
   background: var(--surface); color: var(--text); font: inherit; font-weight: 500;
   cursor: pointer; text-decoration: none; white-space: nowrap;
 }
@@ -72,7 +72,7 @@ a { color: var(--primary); }
 .link-button { background: none; border: none; color: var(--primary); font: inherit; cursor: pointer; padding: 0; text-decoration: underline; }
 .icon-btn {
   display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
-  border: 1px solid transparent; border-radius: 6px; background: none; color: var(--muted);
+  border: 1px solid transparent; border-radius: 0; background: none; color: var(--muted);
   cursor: pointer; text-decoration: none; font-size: 0.95rem;
 }
 .icon-btn:hover:not(:disabled) { background: var(--bg); border-color: var(--border); color: var(--text); }
@@ -98,7 +98,7 @@ input:focus, select:focus, .btn:focus-visible, .icon-btn:focus-visible { outline
 .has-error input, .has-error select, [aria-invalid="true"] { border-color: var(--danger); }
 .field-error { color: var(--danger); font-size: 0.85rem; }
 .form-actions { display: flex; gap: 0.5rem; }
-.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; width: fit-content; }
+.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 0; overflow: hidden; width: fit-content; }
 .segmented label { padding: 0.45rem 1rem; cursor: pointer; font-weight: 500; margin: 0; border-right: 1px solid var(--border); }
 .segmented label:last-child { border-right: none; }
 .segmented label.selected { background: var(--primary); color: #fff; }
