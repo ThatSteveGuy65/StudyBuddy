@@ -27,6 +27,7 @@ Current State and Limitations
 
 
 Team Members and Contributions
+
 Viet Hoang (Task Ranking and User Experience)
 - Developed the assignment prioritization system.
 - Implemented search functionality and dark/light mode.
