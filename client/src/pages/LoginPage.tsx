@@ -35,7 +35,7 @@ export function LoginPage() {
     <div className="auth-page">
       <div className="card auth-card">
         <ThemeToggle />
-        <h1>📚 StudyBuddy</h1>
+        <h1> StudyBuddy</h1>
         <p className="muted">Keep track of every assignment and exam, and always know what to work on next.</p>
         <form className="form" onSubmit={handleSubmit} noValidate>
           {errors._form && <div className="banner banner-error" role="alert">{errors._form}</div>}

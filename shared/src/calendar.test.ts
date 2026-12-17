@@ -37,7 +37,7 @@ describe("buildCalendar", () => {
   it("folds long lines to 75 bytes without splitting characters", () => {
     const title = "Ünïcödé ".repeat(20);
     const ics = buildCalendar([task({ title })], [course], now);
-    for (const line of ics.split("\r\n")) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+    for (const line of ics.split("\r\n")) expect(unescape(encodeURIComponent(line)).length).toBeLessThanOrEqual(75);
     expect(unfold(ics)).toContain(`SUMMARY:${title} (CS 124)`);
   });
 

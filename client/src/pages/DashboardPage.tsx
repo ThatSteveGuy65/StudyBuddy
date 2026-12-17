@@ -74,6 +74,8 @@ export function DashboardPage() {
     }
   }
 
+
+  
   async function changeStatus(task: TaskRecord, status: TaskRecord["status"]) {
     try {
       const updated = await api.updateTask(task.id, { status });

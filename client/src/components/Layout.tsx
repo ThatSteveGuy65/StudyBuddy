@@ -8,7 +8,7 @@ export function Layout() {
     <div className="app">
       <header className="topbar">
         <Link to="/" className="brand">
-          📚 StudyBuddy
+          StudyBuddy
         </Link>
         <nav>
           <NavLink to="/" end>
