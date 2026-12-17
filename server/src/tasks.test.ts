@@ -62,6 +62,22 @@ describe("tasks", () => {
     await agent.get(`/api/tasks/${task.id}`).expect(404);
   });
 
+  it("grades completed tasks only", async () => {
+    const { agent, courseId } = await setup();
+    const { body: task } = await agent.post("/api/tasks").send(sampleTask(courseId));
+    const url = `/api/tasks/${task.id}`;
+
+    await agent.patch(url).send({ grade: 90 }).expect(400);
+    await agent.patch(url).send({ status: "complete" }).expect(200);
+    expect((await agent.patch(url).send({ grade: 92.5 }).expect(200)).body.grade).toBe(92.5);
+    await agent.patch(url).send({ grade: 151 }).expect(400);
+
+    // Unrelated edits and reopening keep the grade.
+    expect((await agent.patch(url).send({ status: "in_progress" })).body.grade).toBe(92.5);
+    await agent.patch(url).send({ status: "complete" }).expect(200);
+    expect((await agent.patch(url).send({ grade: null })).body).not.toHaveProperty("grade");
+  });
+
   it("saves and resets a manual order", async () => {
     const { agent, courseId } = await setup();
     const a = (await agent.post("/api/tasks").send(sampleTask(courseId, { title: "A" }))).body;

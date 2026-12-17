@@ -142,6 +142,7 @@ input:focus, select:focus, .btn:focus-visible, .icon-btn:focus-visible { outline
 .due-overdue { color: var(--danger); }
 .due-soon { color: var(--warning); }
 .status { width: auto; padding: 0.3rem 0.5rem; font-size: 0.875rem; }
+.grade-input { width: 6rem; padding: 0.3rem 0.5rem; }
 .status-in_progress { border-color: #93c5fd; background: #eff6ff; }
 .importance { font-size: 0.85rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 6px; white-space: nowrap; }
 .importance-1 { background: #f3f4f6; color: #4b5563; }
