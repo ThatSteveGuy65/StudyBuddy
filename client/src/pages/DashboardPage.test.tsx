@@ -57,7 +57,7 @@ describe("DashboardPage", () => {
     await screen.findByText("Problem set");
     expect(rowTitles()).toEqual(["Problem set", "Lab", "Essay"]);
     expect(screen.getByText("Today")).toBeInTheDocument();
-    expect(screen.getAllByText("CS 124")).toHaveLength(3);
+    expect(screen.getAllByText("CS 124", { selector: ".course-tag" })).toHaveLength(3);
     expect(screen.queryByTestId("order-differs")).not.toBeInTheDocument();
   });
 
@@ -112,6 +112,27 @@ describe("DashboardPage", () => {
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:ics");
     click.mockRestore();
     vi.unstubAllGlobals();
+  });
+
+  it("filters by title and pauses reordering", async () => {
+    vi.mocked(api.listTasks).mockResolvedValue([task("a", "Essay", 20, 1), task("b", "Problem set", 0, 3)]);
+    renderDashboard();
+
+    await userEvent.type(await screen.findByLabelText("Search tasks"), "ess");
+    expect(rowTitles()).toEqual(["Essay"]);
+    expect(screen.getByRole("button", { name: "Move Essay up" })).toBeDisabled();
+  });
+
+  it("undoes completing a task", async () => {
+    const t = { ...task("a", "Essay", 3, 2), status: "in_progress" as const };
+    vi.mocked(api.listTasks).mockResolvedValue([t]);
+    vi.mocked(api.updateTask).mockResolvedValueOnce({ ...t, status: "complete" }).mockResolvedValueOnce(t);
+    renderDashboard();
+
+    await userEvent.selectOptions(await screen.findByLabelText("Status of Essay"), "complete");
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(api.updateTask).toHaveBeenLastCalledWith("a", { status: "in_progress" });
+    expect(screen.getByLabelText("Status of Essay")).toHaveValue("in_progress");
   });
 
   it("prompts to add a course when there are none", async () => {

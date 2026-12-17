@@ -8,7 +8,7 @@ import { useLoad } from "../useLoad";
 
 export function CoursesPage() {
   const { data, setData, error, setError, loading, reload } = useLoad(async () => {
-    const [courses, tasks] = await Promise.all([api.listCourses(), api.listTasks("active")]);
+    const [courses, tasks] = await Promise.all([api.listCourses(), api.listTasks()]);
     return { courses, tasks };
   });
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -16,7 +16,14 @@ export function CoursesPage() {
   if (loading && !data) return <p className="muted">Loading…</p>;
   if (!data) return <ErrorBanner message={error} onRetry={reload} />;
 
-  const activeCount = (courseId: string) => data.tasks.filter((t) => t.courseId === courseId).length;
+  const activeCount = (courseId: string) => data.tasks.filter((t) => t.courseId === courseId && t.status !== "complete").length;
+  // Unweighted mean of the graded, completed tasks.
+  const averageGrade = (courseId: string) => {
+    const grades = data.tasks.flatMap((t) =>
+      t.courseId === courseId && t.status === "complete" && t.grade !== undefined ? [t.grade] : []
+    );
+    return grades.length ? Math.round((grades.reduce((a, b) => a + b, 0) / grades.length) * 10) / 10 : null;
+  };
   const sortCourses = (list: Course[]) => [...list].sort((a, b) => a.name.localeCompare(b.name));
 
   async function remove(course: Course) {
@@ -74,6 +81,7 @@ export function CoursesPage() {
                     <p className="muted">
                       {course.section ? `Section ${course.section} · ` : ""}
                       {activeCount(course.id)} active task{activeCount(course.id) === 1 ? "" : "s"}
+                      {averageGrade(course.id) !== null && ` · Average grade ${averageGrade(course.id)}%`}
                     </p>
                   </div>
                   <div className="row-actions">
