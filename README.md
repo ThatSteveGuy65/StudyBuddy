@@ -4,7 +4,6 @@ A web app that helps students keep track of courses, assignments and exams, and 
 
 Team: Steve Guachun, Shreyas Potturu, Viet Hoang
 
-## Getting started
 
 Requires **Node.js 22.13 or newer** (we use Node's built-in SQLite). Check with `node -v`.
 
@@ -40,6 +39,71 @@ Settings for any host (Railway, Render, Fly.io, ...):
 
 The host provides `PORT` automatically. Sessions use `Secure` cookies in production, so the site must be served over HTTPS (all of these hosts do that by default).
 
+## Architecture
+
+```
+┌──────────────────────────── Browser ────────────────────────────┐
+│  client/  React + Vite                                          │
+│  Pages → api.ts (fetch) ──────────────┐                         │
+└───────────────────────────────────────┼─────────────────────────┘
+                                        │ HTTP JSON  /api/*
+                                        │ cookie: sb_session
+┌───────────────────────────────────────▼─────────────────────────┐
+│  server/  Express 5 (Node 22)                                   │
+│  middleware → routers → SQL                                     │
+└───────────────────────────────────────┬─────────────────────────┘
+                                        │ node:sqlite
+                               ┌────────▼────────┐
+                               │  studybuddy.db  │
+                               └─────────────────┘
+
+        shared/  ← imported by BOTH client and server
+        (types, validation, ranking, dates, calendar)
+```
+
+In production one Node server serves both the built React app and the API.
+
+### Client
+
+```
+main.tsx
+ └─ AuthProvider (auth.tsx)        who is logged in
+     └─ App.tsx  (React Router)
+         ├─ /login              LoginPage
+         └─ RequireAuth ─ Layout (top bar + nav)
+             ├─ /               DashboardPage    ranked tasks, stats, reorder, .ics export
+             ├─ /plan           WeeklyPlanPage   tasks spread across the week
+             ├─ /courses        CoursesPage      + CourseForm
+             ├─ /completed      CompletedPage
+             └─ /tasks/new, /tasks/:id/edit   TaskEditorPage + TaskForm
+```
+
+Data flows one way: a page loads data with `useLoad` → `api.ts` → server, then renders it. Changes go back through `api.ts`, and the page updates its own state.
+
+### Server
+
+```
+express.json → cookieParser → loadSession
+  ├─ GET  /api/health
+  ├─ /api/auth     auth.ts     register, login, logout, me
+  ├─ /api/courses  courses.ts  CRUD          ┐ requireAuth
+  └─ /api/tasks    tasks.ts    CRUD + order  ┘ (user only sees own data)
+  errorHandler     errors.ts   HttpError → JSON {error}
+```
+
+Each router validates input with the `shared` schemas, runs SQL filtered by `user_id`, and returns JSON. Passwords are hashed with scrypt; session tokens are random and stored hashed.
+
+### Database
+
+```
+users ──< sessions
+  │
+  ├──< courses ──< tasks
+  └──────────────< tasks   (user_id on tasks too, for fast ownership checks)
+```
+
+Deleting a user or course cascades to everything under it.
+
 ## Project layout
 
 ```
@@ -48,6 +112,7 @@ shared/   Code used by both sides: ranking model, validation schemas, types
   src/priority.ts      Applies a user's manual order on top of the suggested ranking
   src/weeklyPlan.ts    Groups active tasks into a Monday–Sunday plan
   src/schemas.ts       Zod schemas: the same validation runs in forms and the API
+  src/calendar.ts      Builds the .ics file for "Export to calendar"
 server/   Express REST API + SQLite
   src/app.ts           Wires up middleware and routes
   src/auth.ts          Register / login / logout, cookie sessions, requireAuth
