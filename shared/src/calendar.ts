@@ -56,12 +56,11 @@ function escapeText(value: string): string {
 
 /** RFC 5545 §3.1: lines longer than 75 bytes are folded with CRLF + space, never splitting a character. */
 function foldLine(line: string): string {
-  const encoder = new TextEncoder();
   const parts: string[] = [];
   let current = "";
   let bytes = 0;
   for (const char of line) {
-    const size = encoder.encode(char).length;
+    const size = utf8Length(char);
     const limit = parts.length === 0 ? 75 : 74; // continuation lines start with a space
     if (bytes + size > limit) {
       parts.push(current);
@@ -73,4 +72,9 @@ function foldLine(line: string): string {
   }
   parts.push(current);
   return parts.join("\r\n ");
+}
+
+function utf8Length(char: string): number {
+  const code = char.codePointAt(0)!;
+  return code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
 }
