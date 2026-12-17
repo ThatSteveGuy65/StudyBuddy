@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import type { Course, TaskRecord } from "@studybuddy/shared";
-import { api } from "../api";
+import { api, ApiError } from "../api";
 import { CourseTag } from "../components/CourseTag";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { formatDate } from "../format";
@@ -25,6 +26,17 @@ export function CompletedPage() {
       drop(task);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not reopen the task");
+    }
+  }
+
+  async function saveGrade(task: TaskRecord, grade: number | null) {
+    try {
+      const updated = await api.updateTask(task.id, { grade });
+      // Functional update so two quick saves don't overwrite each other.
+      setData((d) => d && { ...d, tasks: d.tasks.map((t) => (t.id === updated.id ? updated : t)) });
+      setError(null);
+    } catch (err) {
+      setError(err instanceof ApiError ? (err.fields.grade ?? err.message) : "Could not save the grade");
     }
   }
 
@@ -63,6 +75,7 @@ export function CompletedPage() {
                 <th>Course</th>
                 <th>Was due</th>
                 <th>Completed</th>
+                <th>Grade (%)</th>
                 <th className="col-actions">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -80,6 +93,9 @@ export function CompletedPage() {
                   </td>
                   <td>{formatDate(task.dueDate)}</td>
                   <td>{task.completedAt ? new Date(task.completedAt).toLocaleDateString() : "—"}</td>
+                  <td>
+                    <GradeInput task={task} onSave={(grade) => saveGrade(task, grade)} />
+                  </td>
                   <td className="col-actions">
                     <button type="button" className="btn btn-small" onClick={() => reopen(task)}>
                       Reopen
@@ -95,5 +111,34 @@ export function CompletedPage() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Saves when the field loses focus or on Enter. Clearing it removes the grade. */
+function GradeInput({ task, onSave }: { task: TaskRecord; onSave: (grade: number | null) => void }) {
+  const saved = task.grade?.toString() ?? "";
+  const [value, setValue] = useState(saved);
+
+  function commit(input: HTMLInputElement) {
+    // A number input reports "" for unreadable text, which must not erase the grade.
+    if (input.validity.badInput || value === saved) return;
+    onSave(value === "" ? null : Number(value));
+  }
+
+  return (
+    <input
+      className="grade-input"
+      type="number"
+      min="0"
+      max="150"
+      step="any"
+      inputMode="decimal"
+      placeholder="—"
+      aria-label={`Grade for ${task.title}`}
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      onBlur={(e) => commit(e.target)}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+    />
   );
 }

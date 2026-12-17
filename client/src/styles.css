@@ -142,11 +142,17 @@ input:focus, select:focus, .btn:focus-visible, .icon-btn:focus-visible { outline
 .due-overdue { color: var(--danger); }
 .due-soon { color: var(--warning); }
 .status { width: auto; padding: 0.3rem 0.5rem; font-size: 0.875rem; }
+.grade-input { width: 6rem; padding: 0.3rem 0.5rem; }
 .status-in_progress { border-color: #93c5fd; background: #eff6ff; }
 .importance { font-size: 0.85rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 6px; white-space: nowrap; }
 .importance-1 { background: #f3f4f6; color: #4b5563; }
 .importance-2 { background: #fef3c7; color: #92400e; }
 .importance-3 { background: #fee2e2; color: #991b1b; }
+
+/* Dashboard filters */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.filters input { max-width: 260px; }
+.filters select { width: auto; max-width: 100%; }
 
 /* Courses */
 .course-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }

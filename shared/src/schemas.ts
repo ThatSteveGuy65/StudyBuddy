@@ -60,6 +60,13 @@ export const taskInputSchema = z.object({
     "Importance must be 1 (low), 2 (medium) or 3 (high)"
   ),
   status: z.enum(TASK_STATUSES, "Invalid status").optional(),
+  /** Percentage score. Above 100 allows for extra credit; null clears it. */
+  grade: z
+    .number("Grade must be a number")
+    .min(0, "Grade cannot be negative")
+    .max(150, "Grade cannot be over 150")
+    .nullable()
+    .optional(),
 });
 export const taskUpdateSchema = taskInputSchema.partial();
 

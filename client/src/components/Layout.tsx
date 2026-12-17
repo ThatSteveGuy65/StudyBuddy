@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from "react-router";
 import { useAuth } from "../auth";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Layout() {
   const { user, logout } = useAuth();
@@ -21,6 +22,7 @@ export function Layout() {
           <Link to="/tasks/new" className="btn btn-primary btn-small">
             + New task
           </Link>
+          <ThemeToggle />
           <span className="muted user-email">{user?.email}</span>
           <button type="button" className="btn btn-small btn-ghost" onClick={logout}>
             Sign out

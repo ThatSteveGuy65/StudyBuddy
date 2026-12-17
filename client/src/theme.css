@@ -1,0 +1,58 @@
+/* Dark mode. The html[data-theme] prefix outranks the single-class rules in the base stylesheet. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121826;
+  --surface: #1c2436;
+  --raised: #26304a;
+  --line: #354060;
+  --text: #e6e9f2;
+  --soft: #a3adc4;
+  --accent: #a5b4fc;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] .app,
+html[data-theme="dark"] .auth-page { background: var(--bg); color: var(--text); }
+
+html[data-theme="dark"] :is(.topbar, .card, .table-card) { background: var(--surface); color: var(--text); border-color: var(--line); }
+html[data-theme="dark"] :is(h1, h2, h3, label, legend, .brand, .task-title, .stat-value) { color: var(--text); }
+html[data-theme="dark"] :is(.muted, .stat-label) { color: var(--soft); }
+html[data-theme="dark"] :is(th, td, .plan-list li, .plan-group header) { border-color: var(--line); }
+html[data-theme="dark"] th { background: var(--surface); color: var(--soft); }
+html[data-theme="dark"] tbody tr:hover { background: var(--raised); }
+
+html[data-theme="dark"] :is(a, .link-button, .topbar nav a.active) { color: var(--accent); }
+html[data-theme="dark"] .topbar nav a:not(.active) { color: var(--soft); }
+html[data-theme="dark"] .topbar nav a:is(.active, :hover) { background: var(--raised); }
+html[data-theme="dark"] .plan-task { color: var(--text); }
+
+html[data-theme="dark"] :is(input, select, textarea, .btn, .icon-btn, .segmented label) {
+  background: var(--raised); color: var(--text); border-color: var(--line);
+}
+html[data-theme="dark"] .btn-ghost { background: transparent; }
+html[data-theme="dark"] :is(.btn-primary, .segmented label.selected) { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+html[data-theme="dark"] :is(.btn-danger, .icon-btn.danger) { color: #fca5a5; }
+
+html[data-theme="dark"] .chip { background: var(--raised); color: var(--soft); }
+html[data-theme="dark"] .chip-exam { background: #4a2a63; color: #ead7ff; }
+html[data-theme="dark"] .banner-error { background: #47202a; color: #fecaca; border-color: #7f3443; }
+html[data-theme="dark"] .banner-success { background: #173d31; color: #bbf7d0; border-color: #2c6a55; }
+html[data-theme="dark"] .banner-info { background: #1e3158; color: #cfe0ff; border-color: #385590; }
+html[data-theme="dark"] :is(.due-overdue, .field-error, .stat-danger .stat-value) { color: #fca5a5; }
+html[data-theme="dark"] .importance-1 { background: var(--raised); color: var(--soft); }
+html[data-theme="dark"] .importance-2 { background: #4a3a14; color: #fde68a; }
+html[data-theme="dark"] .importance-3 { background: #52232c; color: #fecaca; }
+
+/* Theme switch (both themes). The knob sits behind the icon of the active theme. */
+.theme-switch {
+  position: relative; display: inline-grid; grid-template-columns: 28px 28px; flex: none;
+  padding: 2px; border: 1px solid #c7ccda; border-radius: 999px; background: #e5e7ef; cursor: pointer;
+}
+.theme-switch-knob {
+  position: absolute; top: 2px; left: 2px; width: 28px; height: 28px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: transform 0.2s;
+}
+.theme-switch-icon { position: relative; display: grid; place-items: center; height: 28px; font-size: 15px; line-height: 1; }
+.theme-switch:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+html[data-theme="dark"] .theme-switch { background: #121826; border-color: #354060; }
+html[data-theme="dark"] .theme-switch-knob { background: #4f46e5; transform: translateX(28px); }
+@media (prefers-reduced-motion: reduce) { .theme-switch-knob { transition: none; } }

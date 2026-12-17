@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS tasks (
                   CHECK (status IN ('not_started', 'in_progress', 'complete')),
   manual_rank     INTEGER,
   completed_at    TEXT,
+  grade           REAL,
   created_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 CREATE INDEX IF NOT EXISTS tasks_user ON tasks(user_id);
@@ -53,7 +54,14 @@ export function openDatabase(file: string): DB {
   db.exec("PRAGMA foreign_keys = ON;");
   if (file !== ":memory:") db.exec("PRAGMA journal_mode = WAL;");
   db.exec(SCHEMA);
+  migrate(db);
   return db;
+}
+
+/** CREATE TABLE IF NOT EXISTS skips existing tables, so add newer columns here. */
+function migrate(db: DB) {
+  const columns = db.prepare("PRAGMA table_info(tasks)").all() as { name: string }[];
+  if (!columns.some((c) => c.name === "grade")) db.exec("ALTER TABLE tasks ADD COLUMN grade REAL");
 }
 
 /** Runs `fn` inside a transaction, rolling back if it throws. */

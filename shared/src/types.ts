@@ -20,6 +20,8 @@ export interface TaskRecord extends Task {
   /** Position in the user's manual order, or null if they never reordered it. */
   manualRank: number | null;
   completedAt: string | null;
+  /** Percentage score, absent until the user enters one. */
+  grade?: number;
   createdAt: string;
 }
 

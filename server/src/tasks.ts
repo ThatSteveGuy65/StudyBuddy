@@ -15,11 +15,12 @@ interface TaskRow {
   status: TaskRecord["status"];
   manual_rank: number | null;
   completed_at: string | null;
+  grade: number | null;
   created_at: string;
 }
 
 const COLUMNS =
-  "id, course_id, title, type, due_date, estimated_hours, importance, status, manual_rank, completed_at, created_at";
+  "id, course_id, title, type, due_date, estimated_hours, importance, status, manual_rank, completed_at, grade, created_at";
 
 const toTask = (r: TaskRow): TaskRecord => ({
   id: r.id,
@@ -32,6 +33,7 @@ const toTask = (r: TaskRow): TaskRecord => ({
   status: r.status,
   manualRank: r.manual_rank,
   completedAt: r.completed_at,
+  ...(r.grade !== null && { grade: r.grade }),
   createdAt: r.created_at,
 });
 
@@ -52,6 +54,12 @@ export function tasksRouter(db: DB): Router {
   const completedAtFor = (status: TaskRecord["status"], previous: string | null) =>
     status === "complete" ? (previous ?? new Date().toISOString()) : null;
 
+  const assertGradable = (grade: number | null | undefined, status: TaskRecord["status"]) => {
+    if (grade != null && status !== "complete") {
+      throw new HttpError(400, "Please fix the highlighted fields", { grade: "Only completed tasks can be graded" });
+    }
+  };
+
   // GET /api/tasks?status=active|complete|all (default: all)
   router.get("/", (req, res) => {
     const filter = req.query.status;
@@ -69,9 +77,10 @@ export function tasksRouter(db: DB): Router {
     assertCourseOwned(input.courseId, req.userId!);
     const id = randomUUID();
     const status = input.status ?? "not_started";
+    assertGradable(input.grade, status);
     db.prepare(
-      `INSERT INTO tasks (id, user_id, course_id, title, type, due_date, estimated_hours, importance, status, completed_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO tasks (id, user_id, course_id, title, type, due_date, estimated_hours, importance, status, completed_at, grade)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
       id,
       req.userId!,
@@ -82,7 +91,8 @@ export function tasksRouter(db: DB): Router {
       input.estimatedHours,
       input.importance,
       status,
-      completedAtFor(status, null)
+      completedAtFor(status, null),
+      input.grade ?? null
     );
     res.status(201).json(toTask(findOwned(id, req.userId!)!));
   });
@@ -127,9 +137,10 @@ export function tasksRouter(db: DB): Router {
     if (input.courseId !== undefined) assertCourseOwned(input.courseId, req.userId!);
 
     const status = input.status ?? existing.status;
+    assertGradable(input.grade, status);
     db.prepare(
       `UPDATE tasks SET course_id = ?, title = ?, type = ?, due_date = ?, estimated_hours = ?, importance = ?,
-         status = ?, completed_at = ?
+         status = ?, completed_at = ?, grade = ?
        WHERE id = ? AND user_id = ?`
     ).run(
       input.courseId ?? existing.course_id,
@@ -140,6 +151,7 @@ export function tasksRouter(db: DB): Router {
       input.importance ?? existing.importance,
       status,
       completedAtFor(status, existing.completed_at),
+      input.grade !== undefined ? input.grade : existing.grade,
       existing.id,
       req.userId!
     );

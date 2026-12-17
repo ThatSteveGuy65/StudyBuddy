@@ -22,7 +22,9 @@ export function DashboardPage() {
     const [tasks, courses] = await Promise.all([api.listTasks("active"), api.listCourses()]);
     return { tasks, courses };
   });
-  const [notice, setNotice] = useState<string | null>(null);
+  const [completed, setCompleted] = useState<TaskRecord | null>(null);
+  const [search, setSearch] = useState("");
+  const [courseFilter, setCourseFilter] = useState("");
   const today = useMemo(() => new Date(), []);
 
   if (loading && !data) return <p className="muted">Loading…</p>;
@@ -33,6 +35,22 @@ export function DashboardPage() {
   const view = buildPriorityView(tasks, today);
 
   const setTasks = (next: TaskRecord[]) => setData({ courses, tasks: next });
+
+  const query = search.trim().toLowerCase();
+  const filtering = query !== "" || courseFilter !== "";
+  const matches = (t: TaskRecord) =>
+    (!courseFilter || t.courseId === courseFilter) && t.title.toLowerCase().includes(query);
+  const anyMatch = view.ordered.some(matches);
+
+  async function undoComplete(task: TaskRecord) {
+    try {
+      const restored = await api.updateTask(task.id, { status: task.status });
+      setTasks([...tasks.filter((t) => t.id !== task.id), restored]);
+      setCompleted(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not undo");
+    }
+  }
 
   async function move(index: number, delta: number) {
     const reordered = moveItem(view.ordered, index, index + delta);
@@ -63,7 +81,7 @@ export function DashboardPage() {
       const updated = await api.updateTask(task.id, { status });
       if (status === "complete") {
         setTasks(tasks.filter((t) => t.id !== task.id));
-        setNotice(`“${task.title}” moved to Completed.`);
+        setCompleted(task); // keeps the previous status for Undo
       } else {
         setTasks(tasks.map((t) => (t.id === task.id ? updated : t)));
       }
@@ -109,12 +127,15 @@ export function DashboardPage() {
       </div>
 
       <ErrorBanner message={error} />
-      {notice && (
+      {completed && (
         <div className="banner banner-success" role="status">
           <span>
-            {notice} <Link to="/completed">View completed</Link>
+            “{completed.title}” moved to Completed. <Link to="/completed">View completed</Link>
           </span>
-          <button type="button" className="btn btn-small btn-ghost" onClick={() => setNotice(null)} aria-label="Dismiss">
+          <button type="button" className="btn btn-small" onClick={() => undoComplete(completed)}>
+            Undo
+          </button>
+          <button type="button" className="btn btn-small btn-ghost" onClick={() => setCompleted(null)} aria-label="Dismiss">
             ✕
           </button>
         </div>
@@ -156,6 +177,26 @@ export function DashboardPage() {
               </button>
             </div>
           )}
+          <div className="filters">
+            <input
+              type="search"
+              placeholder="Search tasks"
+              aria-label="Search tasks"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <select aria-label="Filter by course" value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)}>
+              <option value="">All courses</option>
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                  {c.section ? ` (${c.section})` : ""}
+                </option>
+              ))}
+            </select>
+            {filtering && <small className="muted">Clear the filters to reorder tasks.</small>}
+          </div>
+          {!anyMatch && <p className="muted">No tasks match your filters.</p>}
           <div className="card table-card">
             <table className="task-table">
               <thead>
@@ -175,6 +216,7 @@ export function DashboardPage() {
               <tbody>
                 {view.ordered.map((task, i) => {
                   const suggested = view.suggestedPosition.get(task.id)!;
+                  if (!matches(task)) return null;
                   return (
                     <tr key={task.id} data-testid="task-row">
                       <td className="col-rank">
@@ -219,7 +261,7 @@ export function DashboardPage() {
                           type="button"
                           className="icon-btn"
                           onClick={() => move(i, -1)}
-                          disabled={i === 0}
+                          disabled={filtering || i === 0}
                           aria-label={`Move ${task.title} up`}
                         >
                           ↑
@@ -228,7 +270,7 @@ export function DashboardPage() {
                           type="button"
                           className="icon-btn"
                           onClick={() => move(i, 1)}
-                          disabled={i === view.ordered.length - 1}
+                          disabled={filtering || i === view.ordered.length - 1}
                           aria-label={`Move ${task.title} down`}
                         >
                           ↓

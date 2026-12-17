@@ -4,6 +4,7 @@ import { credentialsSchema, fieldErrors } from "@studybuddy/shared";
 import { ApiError } from "../api";
 import { useAuth } from "../auth";
 import { Field } from "../components/Field";
+import { ThemeToggle } from "../components/ThemeToggle";
 
 export function LoginPage() {
   const { user, login, register } = useAuth();
@@ -33,6 +34,7 @@ export function LoginPage() {
   return (
     <div className="auth-page">
       <div className="card auth-card">
+        <ThemeToggle />
         <h1> StudyBuddy</h1>
         <p className="muted">Keep track of every assignment and exam, and always know what to work on next.</p>
         <form className="form" onSubmit={handleSubmit} noValidate>
